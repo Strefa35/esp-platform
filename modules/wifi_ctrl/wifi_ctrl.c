@@ -36,11 +36,12 @@
  * @name Worker task and queue sizing
  * @{
  */
-#define WIFI_TASK_NAME          "wifi-ctrl-task"
-#define WIFI_TASK_STACK_SIZE    6144
-#define WIFI_TASK_PRIORITY      11
+#define WIFI_CTRL_TASK_NAME          "wifi-ctrl-task"
+// Do not name it WIFI_TASK_STACK_SIZE: since ESP-IDF v6.0 esp_wifi.h defines that macro (IDF internal Wi-Fi task).
+#define WIFI_CTRL_TASK_STACK_SIZE    6144
+#define WIFI_CTRL_TASK_PRIORITY      11
 
-#define WIFI_MSG_MAX            8
+#define WIFI_CTRL_MSG_MAX            8
 
 /** Max time to wait for a slot to post `MSG_TYPE_DONE` during shutdown (worker must drain the queue). */
 #define WIFI_CTRL_SHUTDOWN_QUEUE_TIMEOUT_MS 60000U
@@ -503,7 +504,7 @@ esp_err_t WifiCtrl_Init(void)
     return result;
   }
 
-  s_wifi_queue = xQueueCreate(WIFI_MSG_MAX, sizeof(msg_t));
+  s_wifi_queue = xQueueCreate(WIFI_CTRL_MSG_MAX, sizeof(msg_t));
   if (s_wifi_queue == NULL) {
     ESP_LOGE(TAG, "queue create failed");
     return wifictrl_RollbackInit(ESP_ERR_NO_MEM);
@@ -539,7 +540,7 @@ esp_err_t WifiCtrl_Init(void)
     return wifictrl_RollbackInit(result);
   }
 
-  BaseType_t ok = xTaskCreate(wifictrl_TaskFn, WIFI_TASK_NAME, WIFI_TASK_STACK_SIZE, NULL, WIFI_TASK_PRIORITY, &s_wifi_task);
+  BaseType_t ok = xTaskCreate(wifictrl_TaskFn, WIFI_CTRL_TASK_NAME, WIFI_CTRL_TASK_STACK_SIZE, NULL, WIFI_CTRL_TASK_PRIORITY, &s_wifi_task);
   if (ok != pdPASS) {
     ESP_LOGE(TAG, "xTaskCreate failed");
     return wifictrl_RollbackInit(ESP_FAIL);

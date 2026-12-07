@@ -67,7 +67,7 @@ static void measure_text_extents(lv_obj_t* parent,
   if (style_ref != NULL) {
     lv_obj_set_style_text_font(m, lv_obj_get_style_text_font(style_ref, LV_PART_MAIN), LV_PART_MAIN);
   }
-  lv_obj_add_flag(m, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(m, true);
   lv_obj_update_layout(m);
   if (out_w != NULL) {
     lv_coord_t w = lv_obj_get_width(m);
@@ -137,8 +137,8 @@ void ui_wifi_info_dialog_show(const ui_wifi_info_dialog_data_t* data) {
   lv_obj_set_style_border_width(overlay, 0, 0);
   lv_obj_set_style_pad_all(overlay, 0, 0);
   lv_obj_set_style_radius(overlay, 0, 0);
-  lv_obj_remove_flag(overlay, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_add_flag(overlay, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_scrollable(overlay, false);
+  lv_obj_set_clickable(overlay, true);
 
   lv_display_t* disp = lv_obj_get_display(overlay);
   lv_coord_t vres = disp != NULL ? lv_display_get_vertical_resolution(disp) : 240;
@@ -162,7 +162,7 @@ void ui_wifi_info_dialog_show(const ui_wifi_info_dialog_data_t* data) {
   lv_obj_set_layout(panel, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(panel, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(panel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-  lv_obj_remove_flag(panel, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(panel, false);
 
   lv_obj_t* head = lv_obj_create(panel);
   lv_obj_remove_style_all(head);
@@ -188,7 +188,7 @@ void ui_wifi_info_dialog_show(const ui_wifi_info_dialog_data_t* data) {
   lv_obj_set_style_border_width(scroll, 0, 0);
   lv_obj_set_style_pad_all(scroll, 0, 0);
   lv_obj_set_style_pad_right(scroll, 4, 0);
-  lv_obj_add_flag(scroll, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(scroll, true);
   lv_obj_set_scroll_dir(scroll, LV_DIR_VER);
   lv_obj_set_scrollbar_mode(scroll, LV_SCROLLBAR_MODE_AUTO);
 

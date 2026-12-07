@@ -1,3 +1,10 @@
+## IDF Component Manager Manifest File
 dependencies:
-  lvgl/lvgl: "^9.2.0"
-  esp_lcd_ili9341: "^1.0"
+  ## Required IDF version
+  idf:
+    version: '>=6.1'
+  # cJSON moved out of ESP-IDF core in v6.0 (formerly the built-in `json` component).
+  espressif/cjson: '^1.7.19'
+  lvgl/lvgl: "^9.6.0"
+  # ILI9341 panel driver; v2.x supports ESP-IDF 6.x (rgb_ele_order API).
+  espressif/esp_lcd_ili9341: "^2.1.0"

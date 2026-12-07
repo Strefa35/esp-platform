@@ -28,7 +28,7 @@ set(REQUIRE_LIST
 #### PRIV_REQUIRE_LIST
 #####################################
 set(PRIV_REQUIRE_LIST 
-  nvs_flash json
+  nvs_flash
 )
 
 # Early expansion runs each component CMakeLists in script mode before sdkconfig exists, so CONFIG_*
@@ -52,60 +52,49 @@ if(CMAKE_BUILD_EARLY_EXPANSION)
 endif()
 
 if(CONFIG_ETH_CTRL_ENABLE)
-   list(APPEND INCLUDE_LIST  ../modules/eth_ctrl/include)
    list(APPEND PRIV_REQUIRE_LIST eth_ctrl)
 endif()
 
 if(CONFIG_WIFI_CTRL_ENABLE)
-   list(APPEND INCLUDE_LIST  ../modules/wifi_ctrl/include)
    list(APPEND PRIV_REQUIRE_LIST wifi_ctrl)
 endif()
 
 if(CONFIG_CFG_CTRL_ENABLE)
-  list(APPEND INCLUDE_LIST  ../modules/cfg_ctrl/include)
   list(APPEND PRIV_REQUIRE_LIST cfg_ctrl)
 endif()
 
 if(CONFIG_SYS_CTRL_ENABLE)
-  list(APPEND INCLUDE_LIST  ../modules/sys_ctrl/include)
   list(APPEND PRIV_REQUIRE_LIST sys_ctrl)
 endif()
 
 if(CONFIG_CLI_CTRL_ENABLE)
-  list(APPEND INCLUDE_LIST  ../modules/cli_ctrl/include)
   list(APPEND PRIV_REQUIRE_LIST cli_ctrl)
 endif()
 
 if(CONFIG_GPIO_CTRL_ENABLE)
-  list(APPEND INCLUDE_LIST  ../modules/gpio_ctrl/include)
   list(APPEND PRIV_REQUIRE_LIST gpio_ctrl)
 endif()
 
 if(CONFIG_RELAY_CTRL_ENABLE)
-  list(APPEND INCLUDE_LIST  ../modules/relay_ctrl/include)
   list(APPEND PRIV_REQUIRE_LIST relay_ctrl)
 endif()
 
 if(CONFIG_LCD_CTRL_ENABLE)
-  list(APPEND INCLUDE_LIST  ../modules/lcd_ctrl/include)
   list(APPEND PRIV_REQUIRE_LIST lcd_ctrl)
 endif()
 
 if(CONFIG_SENSOR_CTRL_ENABLE)
-  list(APPEND INCLUDE_LIST  ../modules/sensor_ctrl/include)
   list(APPEND PRIV_REQUIRE_LIST sensor_ctrl)
 endif()
 
 #==================================================================
 # Example, how to add a new module to the ESP platform
 if(CONFIG_TEMPLATE_CTRL_ENABLE)
-  list(APPEND INCLUDE_LIST  ../modules/template_ctrl/include)
   list(APPEND PRIV_REQUIRE_LIST template_ctrl)
 endif()
 #==================================================================
 
 if(CONFIG_MQTT_CTRL_ENABLE)
-  list(APPEND INCLUDE_LIST  ../modules/mqtt_ctrl/include)
   list(APPEND PRIV_REQUIRE_LIST mqtt_ctrl)
 endif()
 

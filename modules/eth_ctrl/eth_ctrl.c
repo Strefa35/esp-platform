@@ -38,6 +38,35 @@
   #include "driver/spi_master.h"
 #endif // CONFIG_ETH_CTRL_USE_SPI_ETHERNET
 
+// Since ESP-IDF v6.0 chip-specific PHY and SPI Ethernet drivers live in Component Registry
+// (espressif/esp-eth-drivers) and are no longer pulled in by esp_eth.h.
+#if CONFIG_ETH_CTRL_USE_INTERNAL_ETHERNET
+  #if CONFIG_ETH_CTRL_PHY_IP101
+    #include "esp_eth_phy_ip101.h"
+  #elif CONFIG_ETH_CTRL_PHY_RTL8201
+    #include "esp_eth_phy_rtl8201.h"
+  #elif CONFIG_ETH_CTRL_PHY_LAN87XX
+    #include "esp_eth_phy_lan87xx.h"
+  #elif CONFIG_ETH_CTRL_PHY_DP83848
+    #include "esp_eth_phy_dp83848.h"
+  #elif CONFIG_ETH_CTRL_PHY_KSZ80XX
+    #include "esp_eth_phy_ksz80xx.h"
+  #endif
+#endif // CONFIG_ETH_CTRL_USE_INTERNAL_ETHERNET
+
+#if CONFIG_ETH_CTRL_USE_SPI_ETHERNET
+  #if CONFIG_ETH_CTRL_USE_DM9051
+    #include "esp_eth_mac_dm9051.h"
+    #include "esp_eth_phy_dm9051.h"
+  #elif CONFIG_ETH_CTRL_USE_KSZ8851SNL
+    #include "esp_eth_mac_ksz8851snl.h"
+    #include "esp_eth_phy_ksz8851snl.h"
+  #elif CONFIG_ETH_CTRL_USE_W5500
+    #include "esp_eth_mac_w5500.h"
+    #include "esp_eth_phy_w5500.h"
+  #endif
+#endif // CONFIG_ETH_CTRL_USE_SPI_ETHERNET
+
 static const char* TAG = "ESP::ETH";
 
 
@@ -227,7 +256,9 @@ static esp_eth_handle_t ethctrl_InitInternal(esp_eth_mac_t **mac_out, esp_eth_ph
 #endif // CONFIG_ETH_CTRL_USE_SPI_ETHERNET
   // Create new ESP32 Ethernet MAC instance
   esp_eth_mac_t *mac = esp_eth_mac_new_esp32(&esp32_emac_config, &mac_config);
-  // Create new PHY instance based on board configuration
+  // Create new PHY instance based on board configuration.
+  // Since ESP-IDF v6.0 only the generic PHY driver stays in esp_eth; chip-specific
+  // drivers come from Component Registry (see eth_ctrl/idf_component.yml).
 #if CONFIG_ETH_CTRL_PHY_GENERIC
   esp_eth_phy_t *phy = esp_eth_phy_new_generic(&phy_config);
 #elif CONFIG_ETH_CTRL_PHY_IP101
@@ -354,8 +385,9 @@ static esp_eth_handle_t ethctrl_InitSpi(spi_eth_module_config_t *spi_eth_module_
     esp_eth_phy_t *phy = esp_eth_phy_new_dm9051(&phy_config);
 #elif CONFIG_ETH_CTRL_USE_W5500
     eth_w5500_config_t w5500_config = ETH_W5500_DEFAULT_CONFIG(CONFIG_ETH_CTRL_SPI_HOST, &spi_devcfg);
-    w5500_config.int_gpio_num = spi_eth_module_config->int_gpio;
-    w5500_config.poll_period_ms = spi_eth_module_config->polling_ms;
+    // espressif/w5500 >= 2.0: common WIZnet fields are nested in `.base`
+    w5500_config.base.int_gpio_num = spi_eth_module_config->int_gpio;
+    w5500_config.base.poll_period_ms = spi_eth_module_config->polling_ms;
     esp_eth_mac_t *mac = esp_eth_mac_new_w5500(&w5500_config, &mac_config);
     esp_eth_phy_t *phy = esp_eth_phy_new_w5500(&phy_config);
 #endif //CONFIG_ETH_CTRL_USE_W5500
@@ -560,35 +592,12 @@ esp_err_t ethctrl_Done(void) {
   ESP_ERROR_CHECK(esp_event_handler_unregister(ETH_EVENT, ESP_EVENT_ANY_ID, &ethctrl_EthEventHandler));
   ESP_ERROR_CHECK(esp_event_handler_unregister(IP_EVENT, ESP_EVENT_ANY_ID, &ethctrl_IpEventHandler));
 
-  ESP_RETURN_ON_FALSE(eth_ctrl_handles != NULL, ESP_ERR_INVALID_ARG, TAG, "array of Ethernet handles cannot be NULL");
-  for (int i = 0; i < eth_ctrl_cnt; i++) {
-      esp_eth_mac_t *mac = NULL;
-      esp_eth_phy_t *phy = NULL;
-      if (eth_ctrl_handles[i] != NULL) {
-          esp_eth_get_mac_instance(eth_ctrl_handles[i], &mac);
-          esp_eth_get_phy_instance(eth_ctrl_handles[i], &phy);
-          ESP_RETURN_ON_ERROR(esp_eth_driver_uninstall(eth_ctrl_handles[i]), TAG, "Ethernet %p uninstall failed", eth_ctrl_handles[i]);
-      }
-      if (mac != NULL) {
-          mac->del(mac);
-      }
-      if (phy != NULL) {
-          phy->del(phy);
-      }
+  result = ethctrl_DeInitEthernet(eth_ctrl_handles, eth_ctrl_cnt);
+  if (result == ESP_OK) {
+    // ethctrl_DeInitEthernet() frees the handle array
+    eth_ctrl_handles = NULL;
+    eth_ctrl_cnt = 0;
   }
-#if CONFIG_ETH_CTRL_USE_SPI_ETHERNET
-  spi_bus_free(CONFIG_ETH_CTRL_SPI_HOST);
-#if (CONFIG_ETH_CTRL_SPI_INT0_GPIO >= 0) || (CONFIG_ETH_CTRL_SPI_INT1_GPIO > 0)
-  // We installed the GPIO ISR service so let's uninstall it too.
-  // BE CAREFUL HERE though since the service might be used by other functionality!
-  if (gpio_isr_svc_init_by_eth) {
-      ESP_LOGW(TAG, "uninstalling GPIO ISR service!");
-      gpio_uninstall_isr_service();
-  }
-#endif
-#endif //CONFIG_ETH_CTRL_USE_SPI_ETHERNET
-
-  free(eth_ctrl_handles);
   ESP_LOGI(TAG, "--%s() - result: %d", __func__, result);
   return result;
 }

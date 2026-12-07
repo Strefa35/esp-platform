@@ -23,6 +23,7 @@ Manages the Ethernet interface — initialises the MAC/PHY stack, registers even
 modules/eth_ctrl/
 ├── CMakeLists.txt   — conditional compile for internal/SPI back-end
 ├── Kconfig.inc      — PHY model, GPIO pins, SPI settings
+├── idf_component.yml — PHY / SPI Ethernet drivers from Component Registry
 ├── eth_ctrl.c       — module lifecycle + ESP event handler
 └── include/
     ├── eth_ctrl.h   — public API (EthCtrl_*)
@@ -104,6 +105,21 @@ Menu path: **Component config → ETH Controller**
 | `ETH_CTRL_ETHERNET_TYPE_SPI` | W5500 | SPI module type |
 | `ETH_CTRL_SPI_CLOCK_MHZ` | 16 | SPI bus clock speed |
 | `ETH_CTRL_LOG_LEVEL` | INFO | Per-module log verbosity |
+
+### Driver components (ESP-IDF ≥ 6.0)
+
+Since ESP-IDF v6.0 `esp_eth` ships only the generic 802.3 PHY driver. Chip-specific PHY drivers
+(IP101, RTL8201, LAN87xx, DP83848, KSZ80xx) and SPI Ethernet MAC/PHY drivers (W5500, DM9051,
+KSZ8851SNL) come from the Component Registry ([esp-eth-drivers](https://github.com/espressif/esp-eth-drivers)).
+
+`modules/eth_ctrl/idf_component.yml` pulls in only the driver selected in Kconfig. The selection is
+exposed to the Component Manager through two hidden string symbols, `ETH_CTRL_PHY_DRIVER` and
+`ETH_CTRL_SPI_DRIVER` (`"none"` when unused). They exist because the Component Manager requires every
+symbol used in a `rules: if:` clause to be present in `sdkconfig.json`, which is not the case for
+`ETH_CTRL_PHY_*` / `ETH_CTRL_USE_*` when their `if` block is disabled.
+
+`espressif/w5500` ≥ 2.0 nests the common WIZnet fields (`int_gpio_num`, `poll_period_ms`, …) in
+`eth_w5500_config_t.base`.
 
 ---
 

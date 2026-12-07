@@ -1,4 +1,4 @@
-# Build and flash (ESP-IDF 5.5.x)
+# Build and flash (ESP-IDF 6.1.x)
 
 This project currently targets **`esp32`**, **`esp32s2`**, and **`esp32s3`** boards. Use the board-specific defaults files in the repository root before switching targets.
 

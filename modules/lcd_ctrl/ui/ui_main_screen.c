@@ -181,7 +181,7 @@ static lv_obj_t* make_status_icon_slot(lv_obj_t* parent, const char* symbol, lv_
   }
 
   lv_obj_t* slot = lv_button_create(parent);
-  lv_obj_remove_flag(slot, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(slot, false);
   lv_obj_set_size(slot, 40, 32);
   lv_obj_set_style_radius(slot, 6, 0);
   lv_obj_set_style_pad_all(slot, 0, 0);
@@ -205,10 +205,10 @@ static lv_obj_t* make_status_icon_slot(lv_obj_t* parent, const char* symbol, lv_
   if (on_press != NULL) {
     /* Resistive touch can jitter during release, so react on press and keep the
      * target locked even if the finger slides slightly. */
-    lv_obj_add_flag(slot, LV_OBJ_FLAG_PRESS_LOCK);
+    lv_obj_set_press_lock(slot, true);
     lv_obj_add_event_cb(slot, on_press, LV_EVENT_PRESSED, user_data);
   } else {
-    lv_obj_remove_flag(slot, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_clickable(slot, false);
   }
 
   lv_obj_t* icon = lv_label_create(slot);
@@ -365,10 +365,10 @@ static lv_obj_t* make_pill_button(lv_obj_t* parent, const char* sym, lv_event_cb
   lv_obj_set_style_bg_color(b, lv_color_hex(COLOR_BTN_BG), LV_PART_MAIN | LV_STATE_PRESSED);
   lv_obj_set_style_bg_opa(b, LV_OPA_80, LV_PART_MAIN | LV_STATE_PRESSED);
   if (on_press != NULL) {
-    lv_obj_add_flag(b, LV_OBJ_FLAG_PRESS_LOCK);
+    lv_obj_set_press_lock(b, true);
     lv_obj_add_event_cb(b, on_press, LV_EVENT_PRESSED, user_data);
   } else {
-    lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_clickable(b, false);
   }
   lv_obj_t* l = lv_label_create(b);
   lv_label_set_text(l, sym);
@@ -502,7 +502,7 @@ static void create_top_bar(lv_obj_t* scr, lv_event_cb_t on_ui_event) {
   lv_obj_set_flex_align(status_bar, LV_FLEX_ALIGN_SPACE_BETWEEN,
                                      LV_FLEX_ALIGN_CENTER,
                                      LV_FLEX_ALIGN_CENTER);
-  lv_obj_remove_flag(status_bar, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(status_bar, false);
 
   /* Row of four status labels (stored in s_icon_* for later color updates). */
   lv_obj_t* icons = lv_obj_create(status_bar);
@@ -512,7 +512,7 @@ static void create_top_bar(lv_obj_t* scr, lv_event_cb_t on_ui_event) {
   lv_obj_set_flex_align(icons, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_column(icons, 16, 0);
   lv_obj_set_size(icons, LV_SIZE_CONTENT, LV_PCT(100));
-  lv_obj_remove_flag(icons, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(icons, false);
 
   /* Ethernet LAN icon — accent when link is up, dim when disconnected. */
   s_icon_eth = make_status_icon_slot(icons, MAT_ICON_LAN, on_ui_event, (void*)(uintptr_t)UI_MAIN_EVENT_ETH);
@@ -532,7 +532,7 @@ static void create_top_bar(lv_obj_t* scr, lv_event_cb_t on_ui_event) {
 
   /* Settings button — rounded dark tile on the right end of the status bar. */
   lv_obj_t* cfg_btn = lv_button_create(status_bar);
-  lv_obj_remove_flag(cfg_btn, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(cfg_btn, false);
   lv_obj_set_size(cfg_btn, 32, 26);
   lv_obj_set_style_bg_color(cfg_btn, lv_color_hex(COLOR_BTN_BG), 0);
   lv_obj_set_style_bg_opa(cfg_btn, LV_OPA_COVER, 0);
@@ -558,7 +558,7 @@ static void create_top_bar(lv_obj_t* scr, lv_event_cb_t on_ui_event) {
  *
  * @param parent Body row container (flex row).
  */
-static void create_clock_col(lv_obj_t* parent) {
+__attribute__((unused)) static void create_clock_col(lv_obj_t* parent) {
   /* Left column: clock + date only (ambient lux is in bottom_bar). */
   lv_obj_t* left = lv_obj_create(parent);
   lv_obj_remove_style_all(left);
@@ -566,7 +566,7 @@ static void create_clock_col(lv_obj_t* parent) {
   lv_obj_set_layout(left, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(left, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(left, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER);
-  lv_obj_remove_flag(left, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(left, false);
   lv_obj_set_style_pad_top(left, LEFT_COL_PAD_TOP, 0);
   lv_obj_set_style_pad_hor(left, LEFT_COL_PAD_HOR, 0);
   lv_obj_set_style_pad_row(left, CLOCK_DATE_GAP, 0);
@@ -582,8 +582,8 @@ static void create_clock_col(lv_obj_t* parent) {
   lv_obj_set_flex_flow(clock_area, LV_FLEX_FLOW_COLUMN);
   /* One band filling the clock height; time row is centered inside it. */
   lv_obj_set_flex_align(clock_area, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-  lv_obj_add_flag(clock_area, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
-  lv_obj_remove_flag(clock_area, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_overflow_visible(clock_area, true);
+  lv_obj_set_scrollable(clock_area, false);
 
   lv_obj_t* time_row = lv_obj_create(clock_area);
   lv_obj_remove_style_all(time_row);
@@ -595,8 +595,8 @@ static void create_clock_col(lv_obj_t* parent) {
   /* Group centered horizontally; bottom-align cross-axis so HM + seconds share one visual baseline. */
   lv_obj_set_flex_align(time_row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_column(time_row, 2, 0);
-  lv_obj_add_flag(time_row, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
-  lv_obj_remove_flag(time_row, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_overflow_visible(time_row, true);
+  lv_obj_set_scrollable(time_row, false);
 
   /* HH:MM. and SS on one row (dot separates minutes from seconds). */
   s_lbl_hm = lv_label_create(time_row);
@@ -639,7 +639,7 @@ static void create_analog_clock_col(lv_obj_t* parent) {
   lv_obj_set_layout(left, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(left, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(left, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-  lv_obj_remove_flag(left, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(left, false);
 
 #if LV_USE_SCALE
   /* One-time style init — static styles must outlive the widgets. */
@@ -755,7 +755,7 @@ static void create_analog_clock_col(lv_obj_t* parent) {
  * @param parent      Body row container (flex row).
  * @param on_ui_event Shared event callback; pills pass UI_MAIN_EVENT_* as user_data.
  */
-static void create_relay_panel(lv_obj_t* parent, lv_event_cb_t on_ui_event) {
+__attribute__((unused)) static void create_relay_panel(lv_obj_t* parent, lv_event_cb_t on_ui_event) {
   /* Right column: narrow side card with relay widgets (heater text state, pump play/pause icon). */
   lv_obj_t* right = lv_obj_create(parent);
   lv_obj_remove_style_all(right);
@@ -764,7 +764,7 @@ static void create_relay_panel(lv_obj_t* parent, lv_event_cb_t on_ui_event) {
   lv_obj_set_style_pad_left(right, 6, 0);
   lv_obj_set_style_pad_right(right, 6, 0);
   lv_obj_set_style_pad_ver(right, 6, 0);
-  lv_obj_remove_flag(right, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(right, false);
 
   /* Bordered flex column; children spaced evenly (two add_relay_section stacks). */
   lv_obj_t* panel = lv_obj_create(right);
@@ -779,7 +779,7 @@ static void create_relay_panel(lv_obj_t* parent, lv_event_cb_t on_ui_event) {
   lv_obj_set_layout(panel, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(panel, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(panel, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-  lv_obj_remove_flag(panel, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(panel, false);
 
   /* Heater: center label shows ON/OFF text. Pump: center shows Material play/pause icons. */
   add_relay_section(panel, "water heater", MAT_ICON_WAVES, false, &s_heater_state,
@@ -805,7 +805,7 @@ static void create_body_bar(lv_obj_t* scr, lv_event_cb_t on_ui_event) {
   lv_obj_set_flex_flow(body_bar, LV_FLEX_FLOW_ROW);
   /* LVGL flex has no STRETCH; children use LV_PCT(100) height to fill this row. */
   lv_obj_set_flex_align(body_bar, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER);
-  lv_obj_remove_flag(body_bar, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(body_bar, false);
 
   /* --- Clock style: uncomment exactly one of the two lines below. ---
    *  create_clock_col          → digital: "HH:MM.SS" + date label below.
@@ -838,7 +838,7 @@ static void create_bottom_bar(lv_obj_t* scr) {
   lv_obj_set_layout(bottom_bar, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(bottom_bar, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(bottom_bar, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-  lv_obj_remove_flag(bottom_bar, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(bottom_bar, false);
 
   /* Pill wrapper: full width, sized to content (just the gradient pill). */
   lv_obj_t* lux_col = lv_obj_create(bottom_bar);
@@ -849,11 +849,11 @@ static void create_bottom_bar(lv_obj_t* scr) {
   lv_obj_set_flex_flow(lux_col, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(lux_col, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_hor(lux_col, 4, 0);
-  lv_obj_remove_flag(lux_col, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(lux_col, false);
 
   /* Gradient pill track: deep night blue (left/moon) → warm sunlight amber (right/sun). */
   s_lux_track = lv_obj_create(lux_col);
-  lv_obj_remove_flag(s_lux_track, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(s_lux_track, false);
   lv_obj_set_width(s_lux_track, LV_PCT(100));
   lv_obj_set_height(s_lux_track, LUX_PILL_H);
   lv_obj_set_style_bg_opa(s_lux_track, LV_OPA_COVER, 0);
@@ -874,7 +874,7 @@ static void create_bottom_bar(lv_obj_t* scr) {
   lv_obj_set_style_bg_color(s_lux_gray_cover, lv_color_hex(COLOR_LUX_UNLIT), 0);
   lv_obj_set_style_border_width(s_lux_gray_cover, 0, 0);
   lv_obj_set_style_radius(s_lux_gray_cover, 0, 0);
-  lv_obj_add_flag(s_lux_gray_cover, LV_OBJ_FLAG_FLOATING);
+  lv_obj_set_floating(s_lux_gray_cover, true);
 
   /* Red vertical line — marks the lux threshold position on the pill. */
   s_lux_thr_line = lv_obj_create(s_lux_track);
@@ -883,7 +883,7 @@ static void create_bottom_bar(lv_obj_t* scr) {
   lv_obj_set_style_bg_color(s_lux_thr_line, lv_color_hex(COLOR_LUX_THR_LINE), 0);
   lv_obj_set_style_border_width(s_lux_thr_line, 0, 0);
   lv_obj_set_style_radius(s_lux_thr_line, LUX_MARKER_W, 0);
-  lv_obj_add_flag(s_lux_thr_line, LV_OBJ_FLAG_FLOATING);
+  lv_obj_set_floating(s_lux_thr_line, true);
 
   /* White vertical line — marks the current measured lux position on the pill. */
   s_lux_val_line = lv_obj_create(s_lux_track);
@@ -892,19 +892,19 @@ static void create_bottom_bar(lv_obj_t* scr) {
   lv_obj_set_style_bg_color(s_lux_val_line, lv_color_hex(COLOR_LUX_MARKER), 0);
   lv_obj_set_style_border_width(s_lux_val_line, 0, 0);
   lv_obj_set_style_radius(s_lux_val_line, LUX_MARKER_W, 0);
-  lv_obj_add_flag(s_lux_val_line, LV_OBJ_FLAG_FLOATING);
+  lv_obj_set_floating(s_lux_val_line, true);
 
   /* Transparent overlay floating above the pill: moon (left) | value+threshold text | sun (right). */
   s_lux_overlay = lv_obj_create(s_lux_track);
   lv_obj_remove_style_all(s_lux_overlay);
-  lv_obj_add_flag(s_lux_overlay, LV_OBJ_FLAG_FLOATING);
+  lv_obj_set_floating(s_lux_overlay, true);
   lv_obj_set_style_bg_opa(s_lux_overlay, LV_OPA_TRANSP, 0);
   lv_obj_set_style_border_width(s_lux_overlay, 0, 0);
   lv_obj_set_layout(s_lux_overlay, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(s_lux_overlay, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(s_lux_overlay, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_hor(s_lux_overlay, 8, 0);
-  lv_obj_remove_flag(s_lux_overlay, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(s_lux_overlay, false);
 
   /* Moon (brightness_3) glyph — left edge of the pill, dark/night side. */
   lv_obj_t* moon = lv_label_create(s_lux_overlay);
@@ -922,7 +922,7 @@ static void create_bottom_bar(lv_obj_t* scr) {
   lv_obj_set_flex_align(text_col, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_row(text_col, 0, 0);
   lv_obj_set_style_bg_opa(text_col, LV_OPA_TRANSP, 0);
-  lv_obj_remove_flag(text_col, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(text_col, false);
 
   /* Current illuminance reading, e.g. "1234 lx" — updated by ui_main_screen_update_ambient_lux(). */
   s_lux_val_lbl = lv_label_create(text_col);
@@ -984,7 +984,7 @@ void ui_main_screen_create(lv_display_t* display, lv_event_cb_t on_ui_event) {
   lv_obj_set_flex_flow(scr, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(scr, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   /* Default lv_obj is scrollable; keep the main layout fixed (status bar must not move on drag). */
-  lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(scr, false);
 
   create_top_bar(scr, on_ui_event);
   create_body_bar(scr, on_ui_event);

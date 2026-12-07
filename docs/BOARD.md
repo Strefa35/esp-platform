@@ -2,7 +2,7 @@
 
 # Supported hardware
 
-This firmware is built with **ESP-IDF 5.5.x** and targets three **board families** used in this repository. Each family maps to one IDF target (`esp32`, `esp32s2`, `esp32s3`). Vendor pages and Espressif hardware references are linked from [README.md](../README.md).
+This firmware is built with **ESP-IDF 6.1.x** and targets three **board families** used in this repository. Each family maps to one IDF target (`esp32`, `esp32s2`, `esp32s3`). Vendor pages and Espressif hardware references are linked from [README.md](../README.md).
 
 Board-specific Kconfig defaults live next to the project root:
 
