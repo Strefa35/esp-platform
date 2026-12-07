@@ -172,19 +172,16 @@ menu "ETH Controller"
 
             config ETH_CTRL_USE_DM9051
                 bool "DM9051 Module"
-                select ETH_SPI_ETHERNET_DM9051
                 help
                     Select external SPI-Ethernet module (DM9051).
 
             config ETH_CTRL_USE_KSZ8851SNL
                 bool "KSZ8851SNL Module"
-                select ETH_SPI_ETHERNET_KSZ8851SNL
                 help
                     Select external SPI-Ethernet module (KSZ8851SNL).
 
             config ETH_CTRL_USE_W5500
                 bool "W5500 Module"
-                select ETH_SPI_ETHERNET_W5500
                 help
                     Select external SPI-Ethernet module (W5500).
         endchoice
@@ -352,5 +349,27 @@ menu "ETH Controller"
             help
                 Set the second SPI Ethernet module PHY address according your board schematic.
     endif # ETH_CTRL_USE_SPI_ETHERNET
+
+    # Hidden helper symbols for eth_ctrl/idf_component.yml (`rules: if: $CONFIG{ETH_CTRL_*_DRIVER} == "..."`).
+    # Since ESP-IDF v6.0 the PHY / SPI Ethernet drivers come from Component Registry and are pulled
+    # in conditionally. The Component Manager requires every symbol used in a rule to be present in
+    # sdkconfig.json, but ETH_CTRL_PHY_* / ETH_CTRL_USE_* disappear when their `if` block is disabled
+    # (and hidden bools set to n are not emitted either). Hidden strings are always emitted.
+    # Two symbols, because internal EMAC and SPI Ethernet can be enabled at the same time.
+    config ETH_CTRL_PHY_DRIVER
+        string
+        default "ip101" if ETH_CTRL_USE_INTERNAL_ETHERNET && ETH_CTRL_PHY_IP101
+        default "rtl8201" if ETH_CTRL_USE_INTERNAL_ETHERNET && ETH_CTRL_PHY_RTL8201
+        default "lan87xx" if ETH_CTRL_USE_INTERNAL_ETHERNET && ETH_CTRL_PHY_LAN87XX
+        default "dp83848" if ETH_CTRL_USE_INTERNAL_ETHERNET && ETH_CTRL_PHY_DP83848
+        default "ksz80xx" if ETH_CTRL_USE_INTERNAL_ETHERNET && ETH_CTRL_PHY_KSZ80XX
+        default "none"
+
+    config ETH_CTRL_SPI_DRIVER
+        string
+        default "dm9051" if ETH_CTRL_USE_SPI_ETHERNET && ETH_CTRL_USE_DM9051
+        default "ksz8851snl" if ETH_CTRL_USE_SPI_ETHERNET && ETH_CTRL_USE_KSZ8851SNL
+        default "w5500" if ETH_CTRL_USE_SPI_ETHERNET && ETH_CTRL_USE_W5500
+        default "none"
 
 endmenu

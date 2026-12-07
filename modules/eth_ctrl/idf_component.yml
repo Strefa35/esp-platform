@@ -1,0 +1,46 @@
+## IDF Component Manager Manifest File
+##
+## Since ESP-IDF v6.0 chip-specific Ethernet PHY drivers and SPI Ethernet MAC/PHY drivers
+## were moved out of esp_eth into Component Registry (github.com/espressif/esp-eth-drivers).
+## Only the driver selected in Kconfig is pulled in (via hidden ETH_CTRL_PHY_DRIVER /
+## ETH_CTRL_SPI_DRIVER strings, see Kconfig.inc).
+dependencies:
+  ## Required IDF version
+  idf:
+    version: '>=6.1'
+
+  # Internal EMAC - PHY drivers (ETH_CTRL_PHY_GENERIC uses esp_eth built-in driver)
+  espressif/ip101:
+    version: '^1.1.0'
+    rules:
+      - if: '$CONFIG{ETH_CTRL_PHY_DRIVER} == "ip101"'
+  espressif/rtl8201:
+    version: '^1.1.0'
+    rules:
+      - if: '$CONFIG{ETH_CTRL_PHY_DRIVER} == "rtl8201"'
+  espressif/lan87xx:
+    version: '^1.1.0'
+    rules:
+      - if: '$CONFIG{ETH_CTRL_PHY_DRIVER} == "lan87xx"'
+  espressif/dp83848:
+    version: '^1.1.0'
+    rules:
+      - if: '$CONFIG{ETH_CTRL_PHY_DRIVER} == "dp83848"'
+  espressif/ksz80xx:
+    version: '^1.1.0'
+    rules:
+      - if: '$CONFIG{ETH_CTRL_PHY_DRIVER} == "ksz80xx"'
+
+  # SPI Ethernet modules (MAC + PHY)
+  espressif/dm9051:
+    version: '^1.1.1'
+    rules:
+      - if: '$CONFIG{ETH_CTRL_SPI_DRIVER} == "dm9051"'
+  espressif/ksz8851snl:
+    version: '^1.2.0'
+    rules:
+      - if: '$CONFIG{ETH_CTRL_SPI_DRIVER} == "ksz8851snl"'
+  espressif/w5500:
+    version: '^2.0.1'
+    rules:
+      - if: '$CONFIG{ETH_CTRL_SPI_DRIVER} == "w5500"'

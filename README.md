@@ -16,13 +16,13 @@ That's why I created my own software platform to easily configure modules depend
 Currently, the following boards are supported:
 - ESP32
   - [ESP32-EVB](https://www.olimex.com/Products/IoT/ESP32/ESP32-EVB/open-source-hardware)
-  - [Hardware reference](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32/hw-reference/index.html)
+  - [Hardware reference](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32/hw-reference/index.html)
 - ESP32-S3
   - [ESP32-S3-ETH](https://www.waveshare.com/wiki/ESP32-S3-ETH)
-  - [Hardware reference](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/hw-reference/index.html)
+  - [Hardware reference](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/hw-reference/index.html)
 - ESP32-S2
   - [ESP32-S2 Mini](https://www.wemos.cc/en/latest/s2/s2_mini.html)
-  - [Hardware reference](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s2/hw-reference/index.html)
+  - [Hardware reference](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s2/hw-reference/index.html)
 
 The above boards have their configurations available in sdkconfig.defaults files:
 - sdkconfig.defaults.esp32.debug
@@ -73,8 +73,8 @@ idf.py menuconfig
 ## Configure ESP environment
 
 ### Install ESP-IDF
-- To build repo you need to install [Espressif IoT Development Framework](https://github.com/espressif/esp-idf)
-- More information you can find here: [Installation Step by Step](hhttps://docs.espressif.com/projects/esp-idf/en/v5.4/esp32/get-started/linux-macos-setup.html#installation-step-by-step)
+- To build repo you need to install [Espressif IoT Development Framework](https://github.com/espressif/esp-idf) v6.1.1 or later
+- More information you can find here: [Installation Step by Step](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32/get-started/linux-macos-setup.html#installation-step-by-step)
 
 - From esp-idf folder do below command: `. ./export.sh` to export 
 

@@ -1,0 +1,10 @@
+## IDF Component Manager Manifest File
+dependencies:
+  ## Required IDF version
+  idf:
+    version: '>=6.1'
+  # cJSON moved out of ESP-IDF core in v6.0 (formerly the built-in `json` component).
+  # Public: cJSON.h is included from this component's public headers.
+  espressif/cjson:
+    version: '^1.7.19'
+    public: true

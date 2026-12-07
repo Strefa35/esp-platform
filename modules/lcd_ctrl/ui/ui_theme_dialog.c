@@ -46,9 +46,9 @@ static void theme_update_selection(ui_theme_id_t active) {
     lv_obj_set_style_border_color(s_rows[i], lv_color_hex(COLOR_ACCENT), 0);
     if (s_checks[i] != NULL) {
       if (sel) {
-        lv_obj_remove_flag(s_checks[i], LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(s_checks[i], false);
       } else {
-        lv_obj_add_flag(s_checks[i], LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(s_checks[i], true);
       }
     }
   }
@@ -104,8 +104,8 @@ void ui_theme_dialog_show(void) {
   lv_obj_set_style_border_width(overlay, 0, 0);
   lv_obj_set_style_pad_all(overlay, 0, 0);
   lv_obj_set_style_radius(overlay, 0, 0);
-  lv_obj_remove_flag(overlay, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_add_flag(overlay, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_scrollable(overlay, false);
+  lv_obj_set_clickable(overlay, true);
 
   /* Centered panel. */
   lv_obj_t* panel = lv_obj_create(overlay);
@@ -122,7 +122,7 @@ void ui_theme_dialog_show(void) {
   lv_obj_set_layout(panel, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(panel, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(panel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-  lv_obj_remove_flag(panel, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(panel, false);
 
   /* Title. */
   lv_obj_t* title = lv_label_create(panel);
@@ -149,8 +149,9 @@ void ui_theme_dialog_show(void) {
     lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(row, 8, 0);
-    lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_add_flag(row, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK);
+    lv_obj_set_scrollable(row, false);
+    lv_obj_set_clickable(row, true);
+    lv_obj_set_press_lock(row, true);
     lv_obj_add_event_cb(row, theme_row_pressed_cb, LV_EVENT_CLICKED,
                         (void*)(uintptr_t)(ui_theme_id_t)i);
 
@@ -165,7 +166,8 @@ void ui_theme_dialog_show(void) {
     lv_obj_set_style_border_color(swatch, lv_color_hex(COLOR_MUTED), 0);
     lv_obj_set_style_border_width(swatch, 1, 0);
     lv_obj_set_style_pad_all(swatch, 0, 0);
-    lv_obj_remove_flag(swatch, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_clickable(swatch, false);
+    lv_obj_set_scrollable(swatch, false);
 
     /* Theme name label. */
     lv_obj_t* lbl = lv_label_create(row);
@@ -179,7 +181,7 @@ void ui_theme_dialog_show(void) {
     lv_label_set_text(chk, LV_SYMBOL_OK);
     lv_obj_set_style_text_color(chk, lv_color_hex(COLOR_ACCENT), 0);
     if (i != (int)cur) {
-      lv_obj_add_flag(chk, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(chk, true);
     }
   }
 

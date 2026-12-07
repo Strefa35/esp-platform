@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-ESP-IDF (v5.5.2) firmware for ESP32-family microcontrollers. The device controls an electric water heater based on solar panel light intensity. Supported boards: ESP32 (Olimex ESP32-EVB), ESP32-S2 (Wemos S2 Mini), ESP32-S3 (Waveshare ESP32-S3-ETH).
+ESP-IDF (v6.1.1) firmware for ESP32-family microcontrollers. The device controls an electric water heater based on solar panel light intensity. Supported boards: ESP32 (Olimex ESP32-EVB), ESP32-S2 (Wemos S2 Mini), ESP32-S3 (Waveshare ESP32-S3-ETH).
 
 ## Build Commands
 
@@ -119,6 +119,8 @@ See `docs/LCD_CTRL.md` for wiring, calibration details, and current UI structure
 Use `modules/template_ctrl/` as the implementation template. The pattern: static `QueueHandle_t` + `TaskHandle_t` + `SemaphoreHandle_t`, one FreeRTOS task, JSON parsing via cJSON, and four exported `XxxCtrl_*` functions (`Init`, `Done`, `Run`, `Send`) registered in `mgr_reg_list.h`.
 
 Assign the new module a unique `REG_*_CTRL` bit in `include/msg.h` and a `MSG_TYPE_*` variant if it introduces new message types. Also add a `if(CONFIG_<NAME>_CTRL_ENABLE)` block to `main/CMakeLists.txt` and an `orsource` line to `modules/Kconfig.inc`.
+
+Since ESP-IDF v6.0 cJSON, esp-mqtt and the chip-specific Ethernet drivers are **not** part of ESP-IDF core — they come from the Component Registry. Every module that includes `cJSON.h` must declare `espressif/cjson` in its own `idf_component.yml` (copy `modules/template_ctrl/idf_component.yml`); a dependency declared in `main` is not visible to sibling modules. Mark it `public: true` if `cJSON.h` is included from the module's public headers (see `sensor_ctrl`).
 
 `cli_ctrl` demonstrates splitting CLI sub-commands across multiple files (`cli_lcd.c`, `cli_wifi.c`) — each file registers its own `esp_console` commands and is conditionally compiled on the combination of `CONFIG_CLI_CTRL_ENABLE && CONFIG_<OTHER>_CTRL_ENABLE`.
 
