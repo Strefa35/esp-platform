@@ -824,11 +824,9 @@ static esp_err_t sysctrl_EthNotify(data_eth_event_e event_id) {
 
   switch (event_id) {
     case DATA_ETH_EVENT_CONNECTED: {
+      /* SNTP is started on MSG_TYPE_ETH_IP, not here: without an IP address
+       * the first DNS lookup fails and lwIP backs off for 2 x SNTP_RETRY_TIMEOUT. */
       ESP_LOGD(TAG, "Ethernet Link Up");
-      result = sysctrl_InitSNTP();
-      if (result == ESP_OK) {
-        sysctrl_StartWaitTime();
-      }
       break;
     }
     case DATA_ETH_EVENT_DISCONNECTED: {
@@ -847,6 +845,28 @@ static esp_err_t sysctrl_EthNotify(data_eth_event_e event_id) {
     default: {
       break;
     }
+  }
+
+  ESP_LOGI(TAG, "--%s() - result: %d", __func__, result);
+  return result;
+}
+
+/**
+ * @brief Handle IP address acquisition (Ethernet or Wi-Fi STA)
+ *
+ * Starts (or restarts) SNTP once the interface has an IP address and DNS,
+ * so the first request can be sent immediately.
+ *
+ * @return esp_err_t ESP_OK on success, or an error code on failure
+ */
+static esp_err_t sysctrl_IpNotify(void) {
+  esp_err_t result = ESP_OK;
+
+  ESP_LOGI(TAG, "++%s()", __func__);
+
+  result = sysctrl_InitSNTP();
+  if (result == ESP_OK) {
+    sysctrl_StartWaitTime();
   }
 
   ESP_LOGI(TAG, "--%s() - result: %d", __func__, result);
@@ -892,6 +912,12 @@ static esp_err_t sysctrl_ParseMsg(const msg_t* msg) {
 
     case MSG_TYPE_ETH_EVENT: {
       sysctrl_EthNotify(msg->payload.eth.u.event_id);
+      break;
+    }
+
+    case MSG_TYPE_ETH_IP:
+    case MSG_TYPE_WIFI_IP: {
+      sysctrl_IpNotify();
       break;
     }
 
