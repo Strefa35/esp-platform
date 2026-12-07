@@ -172,7 +172,7 @@ static esp_err_t wifictrl_PublishStaIpAndMac(void)
   msg_t msg = {
     .type = MSG_TYPE_WIFI_IP,
     .from = REG_WIFI_CTRL,
-    .to = REG_MGR_CTRL | REG_LCD_CTRL,
+    .to = REG_MGR_CTRL | REG_LCD_CTRL | REG_SYS_CTRL,
   };
   msg.payload.wifi.u.ip_info.ip   = ip_info.ip.addr;
   msg.payload.wifi.u.ip_info.mask = ip_info.netmask.addr;

@@ -203,7 +203,7 @@ static void ethctrl_IpEventHandler(void *arg, esp_event_base_t event_base,
   msg_t msg = {
     .type = MSG_TYPE_ETH_IP,
     .from = REG_ETH_CTRL,
-    .to = REG_MGR_CTRL | REG_LCD_CTRL,
+    .to = REG_MGR_CTRL | REG_LCD_CTRL | REG_SYS_CTRL,
   };
 
   ESP_LOGI(TAG, "Ethernet Got IP Address");

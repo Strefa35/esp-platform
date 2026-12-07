@@ -1,6 +1,6 @@
 # System Controller Module (`sys_ctrl`)
 
-Provides system-level services: NTP time synchronisation, timezone management, and system info publication over MQTT. Receives ETH/WIFI link events and uses them to trigger NTP startup.
+Provides system-level services: NTP time synchronisation, timezone management, and system info publication over MQTT. Receives ETH/WIFI IP events and uses them to trigger NTP startup.
 
 ---
 
@@ -38,7 +38,7 @@ sequenceDiagram
     participant SYS  as sys_ctrl
     participant NTP  as NTP Server (pool.ntp.org)
 
-    ETH->>MGR: MSG_TYPE_ETH_EVENT (CONNECTED)\nor MSG_TYPE_WIFI_IP
+    ETH->>MGR: MSG_TYPE_ETH_IP\nor MSG_TYPE_WIFI_IP
     MGR->>SYS: forward
     SYS->>SYS: sysctrl_InitDefaultNtpServers()
     SYS->>SYS: sysctrl_ApplyNtpServers()
@@ -109,7 +109,8 @@ Response published to `{uid}/res/sys`:
 | `MSG_TYPE_INIT` | Lifecycle: allocate task |
 | `MSG_TYPE_RUN` | Lifecycle: apply default timezone |
 | `MSG_TYPE_MGR_UID` | Store UID for topic construction |
-| `MSG_TYPE_ETH_EVENT` | On CONNECTED: trigger NTP start |
+| `MSG_TYPE_ETH_EVENT` | On DISCONNECTED: stop waiting for NTP sync |
+| `MSG_TYPE_ETH_IP` / `MSG_TYPE_WIFI_IP` | (Re)start SNTP — only once an IP address is assigned, otherwise lwIP backs off ~30 s |
 | `MSG_TYPE_MQTT_EVENT` | On CONNECTED: subscribe `{uid}/req/sys` |
 | `MSG_TYPE_MQTT_DATA` | Parse JSON command (set timezone / NTP / get) |
 
